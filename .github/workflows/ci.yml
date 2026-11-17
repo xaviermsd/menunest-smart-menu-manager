@@ -35,6 +35,9 @@ jobs:
       - name: PHPStan level 8
         run: composer analyse
 
+      - name: JavaScript state machine tests
+        run: node --test tests/js/*.test.js
+
   tests:
     name: PHPUnit (PHP ${{ matrix.php }}, WordPress ${{ matrix.wp }})
     runs-on: ubuntu-24.04

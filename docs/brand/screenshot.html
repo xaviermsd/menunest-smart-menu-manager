@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MenuNest WordPress.org screenshot (1280x960, rendered at 2x)</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+	.stage { width: 1280px; height: 960px; }
+	.head { position: absolute; left: 40px; top: 30px; right: 330px; }
+	.pill {
+		display: inline-block; vertical-align: 7px; margin-right: 12px; padding: 4px 13px;
+		border: 1.5px solid var(--lime); border-radius: 999px; color: var(--lime);
+		font-weight: 600; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase;
+	}
+	h1 { display: inline; font-family: Sora, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.025em; }
+	.sub { margin-top: 10px; font-size: 18px; color: #d7e6ef; line-height: 1.4; }
+	.logo { position: absolute; right: 40px; top: 32px; display: flex; align-items: center; gap: 12px; }
+	.logo .word { font-size: 31px; }
+	.panel {
+		position: absolute; overflow: hidden; background: #fff; border-radius: 14px;
+		box-shadow: 0 0 0 1px rgba(45, 226, 230, 0.25), 0 24px 60px rgba(0, 0, 0, 0.55);
+	}
+	.panel img { position: absolute; left: 0; top: 0; }
+	.callout {
+		position: absolute; left: 36px; width: 300px; padding: 16px 18px 16px 62px; border-radius: 14px;
+		background: var(--card); border: 1px solid var(--line);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.35);
+	}
+	.callout .n {
+		position: absolute; left: 16px; top: 16px; width: 30px; height: 30px; border-radius: 8px;
+		background: var(--lime); color: #061019; font: 700 17px/30px Sora, sans-serif; text-align: center;
+	}
+	.callout h3 { font-family: Sora, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.015em; line-height: 1.2; }
+	.callout p { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--muted); }
+	svg.over { position: absolute; inset: 0; width: 1280px; height: 960px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+	<div class="head"><span class="pill" id="pill"></span><h1 id="title"></h1><div class="sub" id="sub"></div></div>
+	<div class="logo"><img class="mark" src="icon.svg" width="46" height="46" alt=""><div class="word">Menu<span>Nest</span></div></div>
+</div>
+<script>
+/**
+ * Lays out one screenshot. render.py calls renderShot(spec, meta):
+ *   spec: { pill, title, sub, image, area:[x,y,w,h], callouts:[{ title, text, box:'key' | ['key', ...], rings?:['key'], from?:'top' }] }
+ *   meta: { size:[w,h], boxes:{ key:[x,y,w,h] } } in image pixels, from shots.json
+ */
+function renderShot( spec, meta ) {
+	const stage = document.getElementById( 'stage' );
+	document.getElementById( 'pill' ).textContent = spec.pill;
+	document.getElementById( 'title' ).textContent = spec.title;
+	document.getElementById( 'sub' ).textContent = spec.sub;
+
+	// Fit the capture into the area on the right.
+	const [ ax, ay, aw, ah ] = spec.area || [ 420, 160, 822, 770 ];
+	const [ iw, ih ] = meta.size;
+	const s = Math.min( aw / iw, ah / ih );
+	const pw = iw * s, ph = ih * s;
+	const px = ax + ( aw - pw ) / 2, py = ay + ( ah - ph ) / 2;
+	const panel = document.createElement( 'div' );
+	panel.className = 'panel';
+	Object.assign( panel.style, { left: px + 'px', top: py + 'px', width: pw + 'px', height: ph + 'px' } );
+	const img = document.createElement( 'img' );
+	img.src = spec.image;
+	img.style.width = pw + 'px';
+	panel.appendChild( img );
+	stage.appendChild( panel );
+
+	// A ring around each marked element, in stage coordinates.
+	const ring = ( keys ) => {
+		const list = ( Array.isArray( keys ) ? keys : [ keys ] ).map( ( k ) => meta.boxes[ k ] );
+		const x1 = Math.min( ...list.map( ( b ) => b[ 0 ] ) ), y1 = Math.min( ...list.map( ( b ) => b[ 1 ] ) );
+		const x2 = Math.max( ...list.map( ( b ) => b[ 0 ] + b[ 2 ] ) ), y2 = Math.max( ...list.map( ( b ) => b[ 1 ] + b[ 3 ] ) );
+		const pad = 6;
+		return { x: px + x1 * s - pad, y: py + y1 * s - pad, w: ( x2 - x1 ) * s + pad * 2, h: ( y2 - y1 ) * s + pad * 2 };
+	};
+
+	const svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
+	svg.setAttribute( 'class', 'over' );
+	svg.innerHTML = '<defs><marker id="head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+		'<path d="M1 1 L8 5 L1 9" fill="none" stroke="#c6ff3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+	stage.appendChild( svg );
+
+	// Place the cards near their targets, top to bottom, without overlapping.
+	let minTop = 150;
+	spec.callouts.forEach( ( c, i ) => {
+		const r = ring( c.box );
+		const el = document.createElement( 'div' );
+		el.className = 'callout';
+		el.innerHTML = '<div class="n"></div><h3></h3><p></p>';
+		el.querySelector( '.n' ).textContent = String( i + 1 );
+		el.querySelector( 'h3' ).textContent = c.title;
+		el.querySelector( 'p' ).textContent = c.text;
+		stage.appendChild( el );
+		const h = el.offsetHeight;
+		const top = Math.min( Math.max( minTop, r.y + r.h / 2 - h / 2 ), 960 - 24 - h );
+		el.style.top = top + 'px';
+		minTop = top + h + 22;
+
+		const rect = document.createElementNS( svg.namespaceURI, 'rect' );
+		Object.entries( { x: r.x, y: r.y, width: r.w, height: r.h, rx: 9, fill: 'rgba(198,255,61,0.10)', stroke: '#9ad11d', 'stroke-width': 3 } )
+			.forEach( ( [ k, v ] ) => rect.setAttribute( k, v ) );
+		svg.appendChild( rect );
+
+		// Extra rings without an arrow, for example the + button inside a ringed row.
+		( c.rings || [] ).forEach( ( key ) => {
+			const x = ring( key );
+			const extra = document.createElementNS( svg.namespaceURI, 'rect' );
+			Object.entries( { x: x.x + 2, y: x.y + 2, width: x.w - 4, height: x.h - 4, rx: 8, fill: 'none', stroke: '#9ad11d', 'stroke-width': 3 } )
+				.forEach( ( [ k, v ] ) => extra.setAttribute( k, v ) );
+			svg.appendChild( extra );
+		} );
+
+		const sx = 36 + el.offsetWidth, sy = top + h / 2;
+		let d;
+		if ( 'top' === c.from ) {
+			// Arc over the screen and come down onto the target, so the line crosses no text.
+			const ex = r.x + r.w / 2, ey = r.y - 6, peak = Math.min( sy, ey ) - 50;
+			d = `M${ sx + 4 } ${ sy } C ${ ex - 80 } ${ peak }, ${ ex } ${ peak }, ${ ex } ${ ey }`;
+		} else {
+			const ex = r.x - 6, ey = r.y + r.h / 2, mid = ( sx + ex ) / 2;
+			d = `M${ sx + 4 } ${ sy } C ${ mid } ${ sy }, ${ mid } ${ ey }, ${ ex } ${ ey }`;
+		}
+		const path = document.createElementNS( svg.namespaceURI, 'path' );
+		Object.entries( { d, fill: 'none', stroke: '#9ad11d', 'stroke-width': 3, 'stroke-linecap': 'round', 'marker-end': 'url(#head)' } )
+			.forEach( ( [ k, v ] ) => path.setAttribute( k, v ) );
+		svg.appendChild( path );
+		const dot = document.createElementNS( svg.namespaceURI, 'circle' );
+		Object.entries( { cx: sx + 4, cy: sy, r: 5, fill: '#9ad11d' } ).forEach( ( [ k, v ] ) => dot.setAttribute( k, v ) );
+		svg.appendChild( dot );
+	} );
+
+	return img.decode();
+}
+</script>
+</body>
+</html>

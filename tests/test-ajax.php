@@ -286,6 +286,7 @@ class MenuNest_Ajax_Test extends WP_Ajax_UnitTestCase {
 			'import start'   => array( 'menunest_import_start', 'menunest_import' ),
 			'import step'    => array( 'menunest_import_step', 'menunest_import' ),
 			'search'         => array( 'menunest_import_search', 'menunest_import' ),
+			'find content'   => array( 'menunest_find_content', 'menunest_editor' ),
 			'back up now'    => array( 'menunest_backup_create', 'menunest_editor' ),
 			'notice accept'  => array( 'menunest_save_consent', 'menunest_editor' ),
 			'notice dismiss' => array( 'menunest_dismiss_notice', 'menunest_editor' ),
@@ -323,6 +324,64 @@ class MenuNest_Ajax_Test extends WP_Ajax_UnitTestCase {
 			)
 		);
 		$this->assertSame( array(), $response['data'] );
+	}
+
+	public function test_find_content_returns_menu_ready_rows(): void {
+		$page = self::factory()->post->create(
+			array(
+				'post_type'  => 'page',
+				'post_title' => 'Lagoon tours',
+			)
+		);
+		$cat  = self::factory()->category->create( array( 'name' => 'Lagoon trips' ) );
+
+		$response = $this->ajax(
+			'menunest_find_content',
+			array(
+				'nonce' => wp_create_nonce( 'menunest_editor' ),
+				'q'     => 'Lagoon',
+			)
+		);
+
+		$this->assertTrue( $response['success'] );
+		$rows = array_column( $response['data'], null, 'title' );
+		$this->assertSame( 'post_type', $rows['Lagoon tours']['type'] );
+		$this->assertSame( 'page', $rows['Lagoon tours']['object'] );
+		$this->assertSame( $page, $rows['Lagoon tours']['object_id'] );
+		$this->assertSame( 'taxonomy', $rows['Lagoon trips']['type'] );
+		$this->assertSame( $cat, $rows['Lagoon trips']['object_id'] );
+	}
+
+	public function test_find_content_can_search_one_kind(): void {
+		self::factory()->post->create(
+			array(
+				'post_type'  => 'page',
+				'post_title' => 'Lagoon tours',
+			)
+		);
+		self::factory()->category->create( array( 'name' => 'Lagoon trips' ) );
+
+		$response = $this->ajax(
+			'menunest_find_content',
+			array(
+				'nonce' => wp_create_nonce( 'menunest_editor' ),
+				'q'     => 'Lagoon',
+				'kind'  => 'taxonomy:category',
+			)
+		);
+
+		$this->assertSame( array( 'Lagoon trips' ), array_column( $response['data'], 'title' ) );
+	}
+
+	public function test_find_content_needs_the_editor_nonce(): void {
+		$this->expectException( WPAjaxDieStopException::class );
+		$post     = array(
+			'nonce' => wp_create_nonce( 'menunest_import' ),
+			'q'     => 'Lagoon',
+		);
+		$_POST    = $post;
+		$_REQUEST = $post;
+		$this->_handleAjax( 'menunest_find_content' );
 	}
 
 	public function test_back_up_now_saves_a_backup(): void {

@@ -4,6 +4,22 @@ All notable changes to MenuNest: Smart Menu Manager are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-11-17
+
+### Added
+
+- Search in the plus button form: find pages, posts, WooCommerce products, product categories, categories, tags and any other menu content, and add it as a real menu item under that parent.
+- "Search in" list to search everything or one kind of content only.
+- "Include subcategories (nested)" in the plus form for categories with subcategories.
+- Arrow keys and Enter to pick search results; several items can be added in a row.
+
+### Changed
+
+- The plus form has two tabs, Search and Custom link, and remembers the last one used.
+- Search results for subcategories show their parent categories.
+- When WooCommerce and blog categories share a name like "Category", search results and the Bulk add preview say "Product Category" or "Post Category".
+- The import mapping search now uses the same search, and shows private posts without the "Private:" prefix.
+
 ## [1.0.0] - 2026-10-30
 
 ### Added

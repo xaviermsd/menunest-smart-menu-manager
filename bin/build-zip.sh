@@ -19,7 +19,13 @@ while IFS= read -r line || [ -n "$line" ]; do
 	EXCLUDES+=("--exclude=./${line#/}")
 done < "$ROOT/.distignore"
 
-tar -C "$ROOT" --anchored "${EXCLUDES[@]}" -cf - . | tar -C "$BUILD/$SLUG" -xf -
+# --wildcards lets .distignore use patterns such as *.whl.
+tar -C "$ROOT" --anchored --wildcards "${EXCLUDES[@]}" -cf - . | tar -C "$BUILD/$SLUG" -xf -
 
-(cd "$BUILD" && zip -rq "$SLUG.zip" "$SLUG")
+if command -v zip > /dev/null; then
+	(cd "$BUILD" && zip -rq "$SLUG.zip" "$SLUG")
+else
+	# No zip command (for example Git Bash on Windows): use Python instead.
+	(cd "$BUILD" && python -c 'import shutil, sys; shutil.make_archive(sys.argv[1], "zip", ".", sys.argv[1])' "$SLUG")
+fi
 echo "Built $BUILD/$SLUG.zip"

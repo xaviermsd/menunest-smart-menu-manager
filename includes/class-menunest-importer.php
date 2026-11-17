@@ -505,43 +505,11 @@ final class MenuNest_Importer {
 		$q       = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
 		$results = array();
 
-		if ( strlen( $q ) < 2 ) {
-			wp_send_json_success( $results );
-		}
-
-		$post_types = get_post_types( array( 'show_in_nav_menus' => true ), 'objects' );
-		$posts      = get_posts(
-			array(
-				's'                => $q,
-				'post_type'        => array_keys( $post_types ),
-				'post_status'      => array( 'publish', 'private' ),
-				'numberposts'      => 10,
-				'suppress_filters' => false,
-			)
-		);
-		foreach ( $posts as $post ) {
+		foreach ( MenuNest_Search::find( $q, '', 10 ) as $row ) {
 			$results[] = array(
-				'value' => 'post:' . $post->ID,
-				'label' => $post_types[ $post->post_type ]->labels->singular_name . ': ' . wp_strip_all_tags( get_the_title( $post ) ),
+				'value' => ( 'taxonomy' === $row['type'] ? 'term:' : 'post:' ) . $row['object_id'],
+				'label' => $row['kind'] . ': ' . $row['title'],
 			);
-		}
-
-		$taxonomies = get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' );
-		$terms      = get_terms(
-			array(
-				'taxonomy'   => array_keys( $taxonomies ),
-				'name__like' => $q,
-				'hide_empty' => false,
-				'number'     => 10,
-			)
-		);
-		if ( ! is_wp_error( $terms ) ) {
-			foreach ( $terms as $term ) {
-				$results[] = array(
-					'value' => 'term:' . $term->term_id,
-					'label' => $taxonomies[ $term->taxonomy ]->labels->singular_name . ': ' . $term->name,
-				);
-			}
 		}
 
 		wp_send_json_success( $results );

@@ -50,7 +50,7 @@ Click a task to jump straight to how it works.
 
 - **Add pages under *Shop* without dragging each one**<br>**Add new items under** a parent you pick once · [Show me](#add-items-under-a-parent)
 - **Turn a list from a doc or spreadsheet into a menu**<br>**Bulk add**: paste, indent to nest, done · [Show me](#paste-a-whole-list)
-- **Add one sub-item without scrolling back to the left panel**<br>A **+** button on every menu item · [Show me](#add-a-sub-item-in-place)
+- **Add a product, page or category under an item without scrolling back to the left panel**<br>A **+** button with search on every menu item · [Show me](#add-a-sub-item-in-place)
 - **Find one item in a menu with 200 entries**<br>**Search**, highlight, jump, collapse branches · [Show me](#find-your-way-around-big-menus)
 - **Undo a menu change that broke the site**<br>**Automatic backups** and one-click restore · [Show me](#never-lose-a-menu)
 - **Copy a menu from staging to live**<br>**Export and import** with a full preview · [Show me](#move-menus-between-sites)
@@ -128,10 +128,20 @@ Shop
 
 ### Add a sub-item in place
 
-<img src=".wordpress-org/screenshot-2.jpg" alt="The plus button adds a sub-item right where you want it" width="100%">
+<img src=".wordpress-org/screenshot-2.jpg" alt="The plus button finds a product, category or page and adds it right under the item" width="100%">
 
-Click **+** on any menu item, type the link text (the URL is optional) and press **Enter**. The item is
-added under that parent and the field clears, so you can type the next one straight away.
+Click **+** on any menu item. The form has two tabs:
+
+- **Search**<br>Type a few letters of a page, post, WooCommerce product, product category, category or tag. Click a
+  result (or use the arrow keys and **Enter**) and it is added under that parent as a real menu item, so it keeps
+  following the page if its name or address changes. Use **Search in** to look only at, say, products. Tick
+  **Include subcategories** to bring a category's whole tree along.
+- **Custom link**<br>Type the link text (the URL is optional) and press **Enter**. The field clears, so you can type
+  the next one straight away.
+
+The form remembers the tab you used last.
+
+<img src=".wordpress-org/screenshot-7.jpg" alt="Search only products and pick a result with the keyboard" width="100%">
 
 ---
 
@@ -270,6 +280,35 @@ Then open **Appearance > Menus**. The first time, MenuNest asks you to take a ba
 ## FAQ
 
 <details>
+<summary><b>Can I add WooCommerce products and product categories with the + button?</b></summary>
+<br>
+Yes, since version 1.1.0. Click <b>+</b> on any menu item, type a few letters of a product, product category, page,
+post, category or tag, and click the result. It is added right under that item. Use <b>Search in</b> to look only at
+products or product categories, and tick <b>Include subcategories</b> to add a category with its whole tree.
+</details>
+
+<details>
+<summary><b>Does the + search add a real menu item or a custom link?</b></summary>
+<br>
+A real menu item, the same as the left panel adds, so it follows the product or page if you rename it or change its
+address. Custom links are one click away in the <b>Custom link</b> tab of the same form.
+</details>
+
+<details>
+<summary><b>Why can't I find something in the + search?</b></summary>
+<br>
+It shows published and private content of every type that can be added to menus, up to 20 items and 20 categories at
+a time. Type a few more letters or pick one type in <b>Search in</b>. Drafts are not shown, and neither are content
+types that their plugin hides from menus.
+</details>
+
+<details>
+<summary><b>Does it work with other content types, like events, portfolios or courses?</b></summary>
+<br>
+Yes. Anything that shows up in the left panel of Appearance > Menus can also be found with the + search.
+</details>
+
+<details>
 <summary><b>Does it work with block themes and the Site Editor?</b></summary>
 <br>
 MenuNest improves the classic menu screen, Appearance > Menus, used by classic themes and by many page
@@ -360,7 +399,8 @@ All settings are in `tests/wp-tests-config.php` and can be set with environment 
 <summary><b>Quality gates (every push and pull request)</b></summary>
 <br>
 
-- **PHPUnit**<br>Backups and restore, import validation, matching and safe setting keys, batched import, history, settings, uninstall, permissions and security tokens
+- **PHPUnit**<br>Content search (products, categories, pages, posts), backups and restore, import validation, matching and safe setting keys, batched import, history, settings, uninstall, permissions and security tokens
+- **Node test runner**<br>The plus form's search state machine (`node --test tests/js/*.test.js`), no install needed
 - **Test matrix**<br>PHP 7.4, 8.1, 8.3, 8.4 on WordPress 6.7 and the latest release
 - **PHPStan**<br>Level 8, with WordPress-aware rules, on every PHP file
 - **WordPress Coding Standards**<br>`WordPress` ruleset, zero errors and warnings
@@ -381,7 +421,7 @@ uninstall.php                     Removes data only when the user asked for it
 includes/                         One class per job (backups, import, export, history, ...)
 assets/                           Scripts and styles for the two admin screens
 languages/                        Translation template
-tests/                            PHPUnit tests
+tests/                            PHPUnit tests, plus tests/js for the JavaScript state machine (node --test)
 .wordpress-org/                   Banner, icon and screenshots for the WordPress.org listing
 docs/                             Animated logo and social preview for this README
 docs/brand/                       Brand sources: python docs/brand/render.py rebuilds the banners, icons and social preview

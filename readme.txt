@@ -4,7 +4,7 @@ Tags: menu, navigation menu, submenu, menu backup, menu import export
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ https://www.youtube.com/watch?v=SljKJXaSWe8
 = Build menus faster =
 
 * **Add new items under a parent.** Pick the parent once. Every "Add to Menu" button (custom links, pages, posts, categories, product categories) puts new items straight under it.
-* **Add a sub-item from the item itself.** Click the plus button on any menu item, type the link text and URL, press Enter. Add several in a row.
+* **Add a sub-item from the item itself.** Click the plus button on any menu item and search for a page, post, product, category or product category. Click a result and it is added right under that item. Prefer a custom link? Switch to Custom link, type the text and URL, press Enter. Add several in a row either way.
 * **Bulk add from a pasted list.** Paste a list of names from an email, a document or a website. See a preview, untick what you don't need, and add everything in one click. Add links with "Name | https://...", indent lines to make sub-items, and names that match an existing category are linked to it automatically.
 * **Add a category with all its subcategories.** Tick one category, for example a WooCommerce product category, and its whole tree is added, already nested.
 
@@ -57,7 +57,7 @@ https://www.youtube.com/watch?v=SljKJXaSWe8
 * No custom database tables.
 * Asks you to take a backup before you first use it, and nothing changes on your site until you click Save Menu.
 * Translation ready.
-* Tested with 137 automated tests on PHP 7.4 to 8.4, checked with PHPStan level 8 and the WordPress Coding Standards.
+* Tested with 172 automated tests on PHP 7.4 to 8.4, checked with PHPStan level 8 and the WordPress Coding Standards.
 
 = Contribute =
 
@@ -70,6 +70,22 @@ The code is on [GitHub](https://github.com/xaviermsd/menunest-smart-menu-manager
 3. Find backups, import, export, history and settings under Appearance > MenuNest.
 
 == Frequently Asked Questions ==
+
+= Can I add WooCommerce products and product categories with the plus button? =
+
+Yes, since version 1.1.0. Click the plus button on any menu item, type a few letters of a product, product category, page, post, category or tag, and click the result. It is added right under that item. Use "Search in" to look only at products or only at product categories, and tick "Include subcategories" to add a category with its whole tree, already nested.
+
+= Does the plus search add a real menu item or a custom link? =
+
+A real menu item, the same as the left panel adds. If you later rename the product or change its address, the menu follows. Custom links are still there: switch to the Custom link tab in the same form.
+
+= Why can't I find something in the plus search? =
+
+The search shows published and private content of every type that can be added to menus, up to 20 items and 20 categories at a time. Type a few more letters, or pick one type in "Search in". Drafts are not shown, and neither are content types that their plugin hides from menus.
+
+= Does it work with other content types, like events, portfolios or courses? =
+
+Yes. Anything that shows up in the left panel of Appearance > Menus can also be found with the plus search.
 
 = Does it work with block themes and the Site Editor? =
 
@@ -102,18 +118,30 @@ By default backups and history are kept, in case you reinstall. Turn on "Remove 
 == Screenshots ==
 
 1. Add new items under any parent, and bulk add from a pasted list.
-2. The plus button adds a sub-item right where you want it.
+2. The plus button finds any product, category or page and adds it right where you want it.
 3. Collapse, expand and search big menus.
 4. Backups with one-click restore.
 5. Import preview with matching, warnings and manual mapping.
 6. History log of every import, export, backup and restore.
+7. Search one type at a time, like WooCommerce products, and pick with the keyboard.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: the plus button on a menu item can now search your site. Find any page, post, WooCommerce product, product category, category or tag and add it as a sub-item in one click. Thanks to the reviewer who asked for it.
+* New: choose where to search (everything, or only products, product categories, pages and so on), and add a category with all its subcategories from the same box.
+* New: use the arrow keys and Enter to pick results, and add several in a row.
+* Improved: the plus form remembers whether you last used Search or Custom link.
+* Improved: subcategories in search results show their parent categories, so two categories with the same name are easy to tell apart.
+* Improved: when WooCommerce and blog categories share a name like "Category", search results and Bulk add say "Product Category" or "Post Category".
 
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+The plus button can now search for pages, posts, products and categories and add them as sub-items.
 
 = 1.0.0 =
 First release.

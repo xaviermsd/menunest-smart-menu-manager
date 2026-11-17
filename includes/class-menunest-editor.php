@@ -27,6 +27,7 @@ final class MenuNest_Editor {
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_action( 'wp_ajax_menunest_save_consent', array( __CLASS__, 'ajax_save_consent' ) );
 		add_action( 'wp_ajax_menunest_dismiss_notice', array( __CLASS__, 'ajax_dismiss_notice' ) );
+		add_action( 'wp_ajax_menunest_find_content', array( __CLASS__, 'ajax_find_content' ) );
 		add_action( 'admin_post_menunest_duplicate', array( __CLASS__, 'handle_duplicate' ) );
 	}
 
@@ -41,7 +42,8 @@ final class MenuNest_Editor {
 		}
 
 		wp_enqueue_style( 'menunest-editor', MENUNEST_URL . 'assets/css/editor.css', array(), MENUNEST_VERSION );
-		wp_enqueue_script( 'menunest-editor', MENUNEST_URL . 'assets/js/editor.js', array( 'jquery', 'nav-menu', 'wp-i18n' ), MENUNEST_VERSION, true );
+		wp_enqueue_script( 'menunest-lookup', MENUNEST_URL . 'assets/js/lookup-state.js', array(), MENUNEST_VERSION, true );
+		wp_enqueue_script( 'menunest-editor', MENUNEST_URL . 'assets/js/editor.js', array( 'jquery', 'nav-menu', 'wp-i18n', 'menunest-lookup' ), MENUNEST_VERSION, true );
 		wp_set_script_translations( 'menunest-editor', 'menunest-smart-menu-manager', MENUNEST_DIR . 'languages' );
 
 		wp_localize_script(
@@ -54,7 +56,9 @@ final class MenuNest_Editor {
 				'consent'    => (bool) get_user_meta( get_current_user_id(), self::CONSENT_META, true ),
 				'dismissed'  => (bool) get_user_meta( get_current_user_id(), self::DISMISS_META, true ),
 				'trees'      => self::term_trees(),
-				'taxLabels'  => self::taxonomy_labels(),
+				'taxLabels'  => MenuNest_Search::taxonomy_labels(),
+				'kinds'      => MenuNest_Search::kinds(),
+				'minSearch'  => MenuNest_Search::MIN_LENGTH,
 				'menus'      => self::menus(),
 				'menusUrl'   => admin_url( 'nav-menus.php?action=edit' ),
 				'backupsUrl' => MenuNest_Plugin::admin_url( 'backups' ),
@@ -95,19 +99,6 @@ final class MenuNest_Editor {
 	}
 
 	/**
-	 * Singular taxonomy names, for example "Product category".
-	 *
-	 * @return array<string, string>
-	 */
-	private static function taxonomy_labels(): array {
-		$labels = array();
-		foreach ( get_taxonomies( array( 'show_in_nav_menus' => true ), 'objects' ) as $taxonomy ) {
-			$labels[ $taxonomy->name ] = $taxonomy->labels->singular_name;
-		}
-		return $labels;
-	}
-
-	/**
 	 * All menus, for the Bulk add menu switcher.
 	 *
 	 * @return array<int, array{id:int,name:string}>
@@ -145,6 +136,21 @@ final class MenuNest_Editor {
 		}
 		update_user_meta( get_current_user_id(), self::DISMISS_META, time() );
 		wp_send_json_success();
+	}
+
+	/**
+	 * Search pages, posts, products, categories and other content for the plus button.
+	 */
+	public static function ajax_find_content(): void {
+		check_ajax_referer( 'menunest_editor', 'nonce' );
+		if ( ! current_user_can( MenuNest_Plugin::CAPABILITY ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to manage menus.', 'menunest-smart-menu-manager' ) ), 403 );
+		}
+
+		$q    = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
+		$kind = isset( $_POST['kind'] ) ? sanitize_text_field( wp_unslash( $_POST['kind'] ) ) : '';
+
+		wp_send_json_success( MenuNest_Search::find( $q, $kind ) );
 	}
 
 	/**
@@ -238,7 +244,7 @@ final class MenuNest_Editor {
 
 		$tips = array(
 			__( 'Add new items under: pick a parent once, and every "Add to Menu" button puts new items under it.', 'menunest-smart-menu-manager' ),
-			__( 'Plus button on an item: type a link text and URL to add a sub-item right there. Press Enter to add several in a row.', 'menunest-smart-menu-manager' ),
+			__( 'Plus button on an item: search for a page, post, product or category and add it as a sub-item right there, or switch to Custom link to type a link text and URL. You can add several in a row.', 'menunest-smart-menu-manager' ),
 			__( 'Bulk add: paste a list, one item per line. Add a link after a | sign and indent lines to make sub-items.', 'menunest-smart-menu-manager' ),
 			__( 'Include subcategories: adds a category with all its subcategories, already nested.', 'menunest-smart-menu-manager' ),
 			__( 'Arrow on an item: fold or unfold its sub-items. Collapse all and Expand all are above the menu.', 'menunest-smart-menu-manager' ),

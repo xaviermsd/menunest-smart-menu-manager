@@ -37,7 +37,20 @@
 		url: __( 'URL', 'menunest-smart-menu-manager' ),
 		add: __( 'Add', 'menunest-smart-menu-manager' ),
 		cancel: __( 'Cancel', 'menunest-smart-menu-manager' ),
-		usePanel: __( 'Or add pages and categories from the left panel', 'menunest-smart-menu-manager' ),
+		usePanel: __( 'Or use the left panel', 'menunest-smart-menu-manager' ),
+		close: __( 'Close', 'menunest-smart-menu-manager' ),
+		acSearchTab: __( 'Search', 'menunest-smart-menu-manager' ),
+		acLinkTab: __( 'Custom link', 'menunest-smart-menu-manager' ),
+		acSearchPlaceholder: __( 'Page, post, product or category name', 'menunest-smart-menu-manager' ),
+		acSearchIn: __( 'Search in', 'menunest-smart-menu-manager' ),
+		acEverything: __( 'Everything', 'menunest-smart-menu-manager' ),
+		acResults: __( 'Search results', 'menunest-smart-menu-manager' ),
+		acHint: __( 'Type at least 2 letters.', 'menunest-smart-menu-manager' ),
+		acSearching: __( 'Searching...', 'menunest-smart-menu-manager' ),
+		acNothing: __( 'Nothing found. Try another word, or add a custom link.', 'menunest-smart-menu-manager' ),
+		acFailed: __( 'The search did not work. Please reload the page and try again.', 'menunest-smart-menu-manager' ),
+		acPick: __( 'Click a result, or use the arrow keys and Enter, to add it here. You can add several.', 'menunest-smart-menu-manager' ),
+		acAdded: __( 'Added', 'menunest-smart-menu-manager' ),
 		needText: __( 'Please enter the link text.', 'menunest-smart-menu-manager' ),
 		badUrl: __( 'Please enter a valid URL, or # for a heading with no link.', 'menunest-smart-menu-manager' ),
 		withChildren: __( 'Include subcategories (nested)', 'menunest-smart-menu-manager' ),
@@ -361,15 +374,44 @@
 
 	/* 2. "+" add a sub-item right on the parent ------------------------- */
 
+	/**
+	 * The plus form has two modes: "search" finds pages, posts, products and
+	 * categories and adds them as real menu items; "link" adds a custom link.
+	 * The search box itself follows the small state machine in lookup-state.js.
+	 */
 	function openAddChild( $li ) {
 		$menu.find( '.menunest-addchild-form' ).remove();
 
+		var Lookup = window.MenuNestLookup;
 		var parentId = idOf( $li );
+		var minSearch = parseInt( cfg.minSearch, 10 ) || 2;
+		var lookup = Lookup.initial();
+		var active = -1; // Highlighted result, for the arrow keys.
+		var adding = false;
+		var timer = null;
+
 		var $form = $(
 			'<div class="menunest-addchild-form">' +
 				'<p class="menunest-addchild-title"></p>' +
-				'<label><span class="lbl-text"></span><input type="text" class="widefat menunest-ac-text"></label>' +
-				'<label><span class="lbl-url"></span><input type="text" class="widefat code menunest-ac-url" placeholder="https://"></label>' +
+				'<div class="menunest-ac-tabs" role="tablist">' +
+					'<button type="button" role="tab" class="menunest-ac-tab" data-mode="search"></button>' +
+					'<button type="button" role="tab" class="menunest-ac-tab" data-mode="link"></button>' +
+				'</div>' +
+				'<div class="menunest-ac-pane" data-pane="search" role="tabpanel">' +
+					'<div class="menunest-ac-searchrow">' +
+						'<input type="search" class="menunest-ac-q" autocomplete="off">' +
+						'<select class="menunest-ac-kind"></select>' +
+					'</div>' +
+					'<label class="menunest-ac-withkids"><input type="checkbox"> <span></span></label>' +
+					'<p class="menunest-ac-status" role="status" aria-live="polite"></p>' +
+					// Plain divs, never <li>: core's menu code looks for <li> items inside a menu item
+					// and would mistake result rows for sub-items when it nests a new item.
+					'<div class="menunest-ac-results" role="listbox"></div>' +
+				'</div>' +
+				'<div class="menunest-ac-pane" data-pane="link" role="tabpanel">' +
+					'<label><span class="lbl-text"></span><input type="text" class="widefat menunest-ac-text"></label>' +
+					'<label><span class="lbl-url"></span><input type="text" class="widefat code menunest-ac-url" placeholder="https://"></label>' +
+				'</div>' +
 				'<p class="menunest-ac-error" role="alert"></p>' +
 				'<div class="menunest-ac-actions">' +
 					'<button type="button" class="button-link menunest-ac-panel"></button>' +
@@ -381,17 +423,211 @@
 		);
 
 		$form.find( '.menunest-addchild-title' ).text( t.addChild + ': ' + titleOf( $li ) );
+		$form.find( '[data-mode="search"]' ).text( t.acSearchTab );
+		$form.find( '[data-mode="link"]' ).text( t.acLinkTab );
+		$form.find( '.menunest-ac-q' ).attr( { placeholder: t.acSearchPlaceholder, 'aria-label': t.acSearchTab } );
+		$form.find( '.menunest-ac-kind' ).attr( 'aria-label', t.acSearchIn );
+		$form.find( '.menunest-ac-results' ).attr( 'aria-label', t.acResults );
+		$form.find( '.menunest-ac-withkids span' ).text( t.withChildren );
 		$form.find( '.lbl-text' ).text( t.linkText );
 		$form.find( '.lbl-url' ).text( t.url );
 		$form.find( '.menunest-ac-panel' ).text( t.usePanel );
-		$form.find( '.menunest-ac-cancel' ).text( t.cancel );
+		$form.find( '.menunest-ac-cancel' ).text( t.close );
 		$form.find( '.menunest-ac-add' ).text( t.add );
 
-		function submit() {
+		// "Search in" list: everything, or one kind such as Products or Product categories.
+		var $kind = $form.find( '.menunest-ac-kind' );
+		$kind.append( $( '<option>' ).val( '' ).text( t.acEverything ) );
+		$.each( cfg.kinds || {}, function ( key, label ) {
+			$kind.append( $( '<option>' ).val( key ).text( label ) );
+		} );
+		var savedKind = store( 'acKind' );
+		if ( savedKind && $kind.find( 'option' ).filter( function () { return this.value === savedKind; } ).length ) {
+			$kind.val( savedKind );
+		}
+
+		// Only offer "Include subcategories" when the site has subcategories at all.
+		var hasTrees = false;
+		$.each( cfg.trees || {}, function ( tax, map ) {
+			$.each( map, function ( id, row ) {
+				if ( row[ 0 ] ) {
+					hasTrees = true;
+					return false;
+				}
+			} );
+			return ! hasTrees;
+		} );
+		$form.find( '.menunest-ac-withkids' ).toggle( hasTrees );
+
+		/* Mode: search or custom link. Remembered for next time. */
+
+		function setMode( mode ) {
+			mode = 'link' === mode ? 'link' : 'search';
+			$form.attr( 'data-menunest-mode', mode );
+			$form.find( '.menunest-ac-tab' ).each( function () {
+				var on = $( this ).data( 'mode' ) === mode;
+				$( this ).toggleClass( 'is-active', on ).attr( { 'aria-selected': on ? 'true' : 'false', tabindex: on ? '0' : '-1' } );
+			} );
+			$form.find( '.menunest-ac-pane' ).each( function () {
+				$( this ).prop( 'hidden', $( this ).data( 'pane' ) !== mode );
+			} );
+			$form.find( '.menunest-ac-add' ).prop( 'hidden', 'link' !== mode );
+			$form.find( '.menunest-ac-error' ).text( '' );
+			store( 'acMode', mode );
+		}
+
+		function focusMode() {
+			$form.find( 'link' === $form.attr( 'data-menunest-mode' ) ? '.menunest-ac-text' : '.menunest-ac-q' ).trigger( 'focus' );
+		}
+
+		/* Search box */
+
+		function move( event ) {
+			var result = Lookup.transition( lookup, event );
+			if ( result.ok ) {
+				lookup = result.state;
+				active = 'results' === lookup.status ? 0 : -1;
+				renderLookup();
+			}
+			return result;
+		}
+
+		function renderLookup() {
+			var $status = $form.find( '.menunest-ac-status' );
+			var $list = $form.find( '.menunest-ac-results' ).empty();
+			$form.attr( 'data-menunest-lookup', lookup.status );
+
+			switch ( lookup.status ) {
+				case 'idle':
+					$status.text( t.acHint );
+					break;
+				case 'loading':
+					$status.text( t.acSearching );
+					break;
+				case 'empty':
+					$status.text( t.acNothing );
+					break;
+				case 'error':
+					$status.text( lookup.message || t.acFailed );
+					break;
+				case 'results':
+					$status.text( t.acPick );
+					$.each( lookup.rows, function ( i, row ) {
+						var $row = $(
+							'<div role="option" class="menunest-ac-row">' +
+								'<span class="menunest-ac-kindlabel"></span>' +
+								'<span class="menunest-ac-name"><span class="menunest-ac-title"></span><span class="menunest-ac-detail"></span></span>' +
+								'<span class="menunest-ac-added"></span>' +
+							'</div>'
+						);
+						$row.attr( { id: 'menunest-ac-row-' + i, 'data-index': i } );
+						$row.find( '.menunest-ac-kindlabel' ).text( row.kind );
+						$row.find( '.menunest-ac-title' ).text( row.title );
+						$row.find( '.menunest-ac-detail' ).text( row.detail || '' );
+						$row.find( '.menunest-ac-added' ).text( row.added ? t.acAdded : '' );
+						$row.toggleClass( 'is-added', !! row.added );
+						$list.append( $row );
+					} );
+					break;
+			}
+			highlight();
+		}
+
+		function highlight() {
+			var $rows = $form.find( '.menunest-ac-row' );
+			var $q = $form.find( '.menunest-ac-q' );
+			$rows.removeClass( 'is-active' ).attr( 'aria-selected', 'false' );
+			if ( active < 0 || active >= $rows.length ) {
+				$q.removeAttr( 'aria-activedescendant' );
+				return;
+			}
+			var $row = $rows.eq( active ).addClass( 'is-active' ).attr( 'aria-selected', 'true' );
+			$q.attr( 'aria-activedescendant', $row.attr( 'id' ) );
+
+			// Keep the highlighted row visible inside the scrolling list.
+			var list = $form.find( '.menunest-ac-results' )[ 0 ];
+			var el = $row[ 0 ];
+			if ( el.offsetTop < list.scrollTop ) {
+				list.scrollTop = el.offsetTop;
+			} else if ( el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight ) {
+				list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
+			}
+		}
+
+		function search() {
+			var q = $.trim( $form.find( '.menunest-ac-q' ).val() );
+			if ( q.length < minSearch ) {
+				move( { type: 'clear' } );
+				return;
+			}
+			var requestId = move( { type: 'search', query: q } ).state.requestId;
+			$.post( cfg.ajaxUrl, { action: 'menunest_find_content', nonce: cfg.nonce, q: q, kind: $kind.val() } )
+				.done( function ( res ) {
+					if ( res && res.success ) {
+						move( { type: 'resolve', requestId: requestId, rows: res.data || [] } );
+					} else {
+						move( { type: 'reject', requestId: requestId, message: res && res.data && res.data.message } );
+					}
+				} )
+				.fail( function () {
+					move( { type: 'reject', requestId: requestId } );
+				} );
+		}
+
+		function queueSearch() {
+			clearTimeout( timer );
+			timer = setTimeout( search, 250 );
+		}
+
+		/**
+		 * Add one search result under the parent. A category can bring its
+		 * subcategories along, already nested.
+		 */
+		function addResult( index ) {
+			var row = lookup.rows[ index ];
+			if ( ! row || adding ) {
+				return;
+			}
+
+			var nodes;
+			var map = 'taxonomy' === row.type && cfg.trees ? cfg.trees[ row.object ] : null;
+			if ( map && map[ row.object_id ] && $form.find( '.menunest-ac-withkids input' ).prop( 'checked' ) ) {
+				nodes = termNodes( row.object, map, childrenOf( map ), [ String( row.object_id ) ] );
+			} else {
+				// No title sent: the item keeps following the page or category name.
+				nodes = [ { payload: { 'menu-item-type': row.type, 'menu-item-object': row.object, 'menu-item-object-id': row.object_id } } ];
+			}
+
+			setBusy( true );
+			addNodes( nodes, parentId, function ( added, failed ) {
+				setBusy( false );
+				if ( added && ! failed ) {
+					row.added = true;
+					renderLookup();
+				}
+				active = index;
+				highlight();
+				$form.find( '.menunest-ac-q' ).trigger( 'focus' );
+			} );
+		}
+
+		function setBusy( on ) {
+			adding = on;
+			$form.attr( 'data-menunest-adding', on ? '1' : null );
+			$form.find( '.spinner' ).toggleClass( 'is-active', on );
+			$form.find( 'button, input, select' ).prop( 'disabled', on );
+		}
+
+		/* Custom link */
+
+		function submitLink() {
 			var text = $.trim( $form.find( '.menunest-ac-text' ).val() );
 			var url = $.trim( $form.find( '.menunest-ac-url' ).val() ) || '#';
 			var $err = $form.find( '.menunest-ac-error' );
 
+			if ( adding ) {
+				return;
+			}
 			if ( ! text ) {
 				$err.text( t.needText );
 				return;
@@ -401,8 +637,7 @@
 				return;
 			}
 			$err.text( '' );
-			$form.find( '.spinner' ).addClass( 'is-active' );
-			$form.find( 'button' ).prop( 'disabled', true );
+			setBusy( true );
 
 			api.addItemToMenu(
 				{ '-1': { 'menu-item-type': 'custom', 'menu-item-url': url, 'menu-item-title': text } },
@@ -413,33 +648,100 @@
 				},
 				function () {
 					// Keep the form open for the next one: fast entry of many links.
-					$form.find( '.spinner' ).removeClass( 'is-active' );
-					$form.find( 'button' ).prop( 'disabled', false );
+					setBusy( false );
 					$form.find( '.menunest-ac-text, .menunest-ac-url' ).val( '' );
 					$form.find( '.menunest-ac-text' ).trigger( 'focus' );
 				}
 			);
 		}
 
-		$form.on( 'click', '.menunest-ac-add', submit );
-		$form.on( 'click', '.menunest-ac-cancel', function () { $form.remove(); } );
-		$form.on( 'keydown', 'input', function ( e ) {
-			if ( 13 === e.which ) {
+		function close() {
+			clearTimeout( timer );
+			move( { type: 'clear' } ); // Drops any answer still on its way.
+			$form.remove();
+		}
+
+		/* Events */
+
+		$form.on( 'click', '.menunest-ac-tab', function () {
+			setMode( $( this ).data( 'mode' ) );
+			focusMode();
+		} );
+		$form.on( 'keydown', '.menunest-ac-tab', function ( e ) {
+			if ( 37 === e.which || 39 === e.which ) { // Left, right: switch tab.
 				e.preventDefault();
-				submit();
-			} else if ( 27 === e.which ) {
-				$form.remove();
+				var next = 'link' === $form.attr( 'data-menunest-mode' ) ? 'search' : 'link';
+				setMode( next );
+				$form.find( '[data-mode="' + next + '"]' ).trigger( 'focus' );
 			}
 		} );
+
+		$form.on( 'input', '.menunest-ac-q', queueSearch );
+		$form.on( 'change', '.menunest-ac-kind', function () {
+			store( 'acKind', $kind.val() );
+			clearTimeout( timer );
+			search();
+		} );
+
+		$form.on( 'click', '.menunest-ac-row', function () {
+			addResult( parseInt( $( this ).attr( 'data-index' ), 10 ) );
+		} );
+		$form.on( 'mousemove', '.menunest-ac-row', function () {
+			var i = parseInt( $( this ).attr( 'data-index' ), 10 );
+			if ( i !== active ) {
+				active = i;
+				highlight();
+			}
+		} );
+
+		$form.on( 'keydown', '.menunest-ac-q', function ( e ) {
+			var count = 'results' === lookup.status ? lookup.rows.length : 0;
+			if ( 40 === e.which || 38 === e.which ) { // Down, up.
+				e.preventDefault();
+				if ( count ) {
+					active = ( active + ( 40 === e.which ? 1 : -1 ) + count ) % count;
+					highlight();
+				}
+			} else if ( 13 === e.which ) {
+				e.preventDefault();
+				clearTimeout( timer );
+				if ( count && $.trim( $( this ).val() ) === lookup.query ) {
+					addResult( active < 0 ? 0 : active );
+				} else {
+					search(); // Typed faster than the search: run it now, pick on the next Enter.
+				}
+			}
+		} );
+
+		$form.on( 'keydown', '.menunest-ac-text, .menunest-ac-url', function ( e ) {
+			if ( 13 === e.which ) {
+				e.preventDefault();
+				submitLink();
+			}
+		} );
+
+		$form.on( 'keydown', function ( e ) {
+			if ( 27 === e.which ) {
+				e.preventDefault();
+				close();
+				$li.find( '.menunest-add-child' ).first().trigger( 'focus' );
+			}
+			e.stopPropagation(); // Keep core's keyboard shortcuts for menu items out of the form.
+		} );
+
+		$form.on( 'click', '.menunest-ac-add', submitLink );
+		$form.on( 'click', '.menunest-ac-cancel', close );
 		$form.on( 'click', '.menunest-ac-panel', function () {
-			$form.remove();
+			close();
 			$picker.val( parentId ).trigger( 'change' );
 			$picker.closest( '.menunest-picker' ).addClass( 'menunest-flash' )[ 0 ].scrollIntoView( { block: 'center', behavior: 'smooth' } );
 			setTimeout( function () { $picker.closest( '.menunest-picker' ).removeClass( 'menunest-flash' ); }, 1600 );
 		} );
 
+		setMode( store( 'acMode' ) || 'search' );
+		renderLookup();
 		$li.children( '.menu-item-bar' ).after( $form );
-		$form.find( '.menunest-ac-text' ).trigger( 'focus' );
+		focusMode();
 	}
 
 	/* 3. Collapse / expand branches ------------------------------------- */
@@ -709,14 +1011,7 @@
 				return;
 			}
 
-			var children = {};
-			$.each( map, function ( id, row ) {
-				var p = String( row[ 0 ] );
-				( children[ p ] = children[ p ] || [] ).push( String( id ) );
-			} );
-			$.each( children, function ( p, list ) {
-				list.sort( function ( a, b ) { return map[ a ][ 1 ].localeCompare( map[ b ][ 1 ] ); } );
-			} );
+			var children = childrenOf( map );
 
 			var $opt = $( '<label class="menunest-with-children"><input type="checkbox"> <span></span></label>' );
 			$opt.find( 'span' ).text( t.withChildren );
@@ -762,6 +1057,21 @@
 				} );
 			} );
 		} );
+	}
+
+	/**
+	 * Term ID => IDs of its direct children, sorted by name.
+	 */
+	function childrenOf( map ) {
+		var children = {};
+		$.each( map, function ( id, row ) {
+			var p = String( row[ 0 ] );
+			( children[ p ] = children[ p ] || [] ).push( String( id ) );
+		} );
+		$.each( children, function ( p, list ) {
+			list.sort( function ( a, b ) { return map[ a ][ 1 ].localeCompare( map[ b ][ 1 ] ); } );
+		} );
+		return children;
 	}
 
 	/**
