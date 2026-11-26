@@ -16,6 +16,11 @@
 	var cfg = window.MenuNestEditor || {};
 	var api = window.wpNavMenu;
 
+	// Plain string trim. jQuery.trim is deprecated and is removed in jQuery 4.
+	function trim( value ) {
+		return null === value || undefined === value ? '' : String( value ).trim();
+	}
+
 	var t = {
 		pickerTitle: __( 'Add new items under', 'menunest-smart-menu-manager' ),
 		topLevel: __( 'Top level (no parent)', 'menunest-smart-menu-manager' ),
@@ -120,7 +125,7 @@
 	}
 
 	function titleOf( $li ) {
-		return $.trim( $li.find( '.menu-item-title' ).first().text() );
+		return trim( $li.find( '.menu-item-title' ).first().text() );
 	}
 
 	function hasChildren( $li ) {
@@ -555,7 +560,7 @@
 		}
 
 		function search() {
-			var q = $.trim( $form.find( '.menunest-ac-q' ).val() );
+			var q = trim( $form.find( '.menunest-ac-q' ).val() );
 			if ( q.length < minSearch ) {
 				move( { type: 'clear' } );
 				return;
@@ -621,8 +626,8 @@
 		/* Custom link */
 
 		function submitLink() {
-			var text = $.trim( $form.find( '.menunest-ac-text' ).val() );
-			var url = $.trim( $form.find( '.menunest-ac-url' ).val() ) || '#';
+			var text = trim( $form.find( '.menunest-ac-text' ).val() );
+			var url = trim( $form.find( '.menunest-ac-url' ).val() ) || '#';
 			var $err = $form.find( '.menunest-ac-error' );
 
 			if ( adding ) {
@@ -705,7 +710,7 @@
 			} else if ( 13 === e.which ) {
 				e.preventDefault();
 				clearTimeout( timer );
-				if ( count && $.trim( $( this ).val() ) === lookup.query ) {
+				if ( count && trim( $( this ).val() ) === lookup.query ) {
 					addResult( active < 0 ? 0 : active );
 				} else {
 					search(); // Typed faster than the search: run it now, pick on the next Enter.
@@ -842,7 +847,7 @@
 	var matchIndex = -1;
 
 	function runSearch( q ) {
-		q = $.trim( q || '' ).toLowerCase();
+		q = trim( q || '' ).toLowerCase();
 		items().removeClass( 'menunest-match menunest-dim menunest-current' );
 		matches = [];
 		matchIndex = -1;
@@ -1206,7 +1211,7 @@
 		var stack = [];
 
 		$.each( String( text || '' ).split( /\r?\n/ ), function ( i, raw ) {
-			if ( ! $.trim( raw ) ) {
+			if ( ! trim( raw ) ) {
 				return;
 			}
 
@@ -1228,7 +1233,7 @@
 			var pipe = rest.lastIndexOf( '|' );
 			if ( pipe !== -1 ) {
 				title = rest.slice( 0, pipe );
-				url = $.trim( rest.slice( pipe + 1 ) );
+				url = trim( rest.slice( pipe + 1 ) );
 			} else {
 				var m = rest.match( /^(.*?)\s+((?:https?:\/\/|www\.)\S+)\s*$/i );
 				if ( m ) {
@@ -1239,7 +1244,7 @@
 			if ( url && /^www\./i.test( url ) ) {
 				url = 'https://' + url;
 			}
-			title = $.trim( title ).replace( /\s+/g, ' ' );
+			title = trim( title ).replace( /\s+/g, ' ' );
 			if ( ! title ) {
 				return;
 			}

@@ -4,6 +4,14 @@ All notable changes to MenuNest: Smart Menu Manager are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-11-26
+
+### Changed
+
+- Tested with WordPress 7.2 and PHP 8.6.
+- The Menus screen script uses a plain trim helper instead of jQuery.trim, which WordPress 7.2 flags and jQuery 4 removes.
+- A unit test now accepts the stricter HTML cleaning in WordPress 7.2.
+
 ## [1.1.0] - 2026-11-17
 
 ### Added

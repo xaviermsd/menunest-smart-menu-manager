@@ -197,7 +197,9 @@ class MenuNest_Importer_Test extends MenuNest_TestCase {
 		$this->assertArrayNotHasKey( '_menu_item_url', $meta );
 		$this->assertSame( array( 'star' ), $meta['_theme_icon'] );
 		$this->assertSame( array(), $meta['deep'][0]['a']['b']['c']['d']['e']['f'] );
-		$this->assertSame( '<b>ok</b>x', $meta['html'][0] );
+		// WordPress 7.2 also drops the text inside <script>; 7.1 and older keep it.
+		$this->assertContains( $meta['html'][0], array( '<b>ok</b>x', '<b>ok</b>' ) );
+		$this->assertStringNotContainsString( '<script', $meta['html'][0] );
 	}
 
 	public function test_missing_menu_name_gets_a_default(): void {

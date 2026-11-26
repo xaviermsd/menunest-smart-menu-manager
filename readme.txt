@@ -2,9 +2,9 @@
 Contributors: xaviermsd
 Tags: menu, navigation menu, submenu, menu backup, menu import export
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,10 @@ By default backups and history are kept, in case you reinstall. Turn on "Remove 
 
 == Changelog ==
 
+= 1.1.1 =
+* Tested with WordPress 7.2 and PHP 8.6.
+* Improved: the Menus screen no longer uses jQuery.trim, which WordPress 7.2 now warns about and jQuery 4 removes.
+
 = 1.1.0 =
 * New: the plus button on a menu item can now search your site. Find any page, post, WooCommerce product, product category, category or tag and add it as a sub-item in one click. Thanks to the reviewer who asked for it.
 * New: choose where to search (everything, or only products, product categories, pages and so on), and add a category with all its subcategories from the same box.
@@ -139,6 +143,9 @@ By default backups and history are kept, in case you reinstall. Turn on "Remove 
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Ready for WordPress 7.2 and the coming jQuery 4.
 
 = 1.1.0 =
 The plus button can now search for pages, posts, products and categories and add them as sub-items.
