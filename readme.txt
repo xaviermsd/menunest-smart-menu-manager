@@ -14,7 +14,9 @@ Add menu items under any parent without dragging, bulk add from a pasted list, a
 
 The classic menu editor (Appearance > Menus) always adds new items at the very bottom. On a big menu you then drag every item up, and to the right, under its parent. MenuNest removes that hassle and keeps your menus safe while you work.
 
-https://www.youtube.com/watch?v=lIA40Tlp61I
+Watch the guide (2:27): install the plugin, add items under a parent, paste a whole list, then restore a backup and move a menu to a new site. Every screen uses demo data.
+
+https://www.youtube.com/watch?v=_Qx9_cdTcbE
 
 = Build menus faster =
 
@@ -117,13 +119,25 @@ By default backups and history are kept, in case you reinstall. Turn on "Remove 
 
 == Screenshots ==
 
-1. Add new items under any parent, and bulk add from a pasted list.
-2. The plus button finds any product, category or page and adds it right where you want it.
-3. Collapse, expand and search big menus.
-4. Backups with one-click restore.
-5. Import preview with matching, warnings and manual mapping.
-6. History log of every import, export, backup and restore.
-7. Search one type at a time, like WooCommerce products, and pick with the keyboard.
+1. Install it from your dashboard. Open Plugins, Add Plugin. It is free.
+2. It asks for a backup first. You see this once, before you change anything with MenuNest.
+3. Add items under any parent. Pick the parent once. Everything you add goes straight under it, no dragging.
+4. Or add one right where you see it. Every item in the menu has a plus button.
+5. Search one type at a time. Useful in a shop with a lot of products.
+6. Add a category with everything in it. Tick the top one. Its subcategories come along, nested the same way.
+7. Paste a whole list. Copy it from a document or a sheet. One item on each line.
+8. Leave out what you don’t need. Untick a line in the preview and it stays out of the menu.
+9. Find any item in a big menu. Type part of a name and jump from match to match.
+10. Fold the parts you are not using. A long menu becomes a short list you can work on.
+11. Nothing changes until you save. Your visitors keep the old menu until you click Save Menu.
+12. Every save is backed up. Open Appearance, then MenuNest. The newest 10 backups of each menu are kept.
+13. You can undo a restore too. MenuNest saves the menu you had, before it puts the old one back.
+14. Move a menu: export it. On the site that has the menu now.
+15. Then choose the file on the new site. MenuNest is installed there too. This step only makes a preview.
+16. See what matches first. Nothing has been created yet.
+17. Fix the ones that don’t match. Every item has its own line, and you can change where it goes.
+18. Your menu on the new site. Nothing on the site changes until you choose it in Manage Locations.
+19. See who changed what. Every import, export, backup and restore is written down. Download it any time.
 
 == Changelog ==
 

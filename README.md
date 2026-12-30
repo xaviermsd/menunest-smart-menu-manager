@@ -64,7 +64,7 @@ Click a task to jump straight to how it works.
 
 ## Build menus faster
 
-<img src=".wordpress-org/screenshot-1.jpg" alt="Add new items under a parent, and bulk add from a pasted list" width="100%">
+<img src=".wordpress-org/screenshot-3.jpg" alt="Add items under any parent. Pick the parent once. Everything you add goes straight under it, no dragging." width="100%">
 
 ### Add items under a parent
 
@@ -128,7 +128,7 @@ Shop
 
 ### Add a sub-item in place
 
-<img src=".wordpress-org/screenshot-2.jpg" alt="The plus button finds a product, category or page and adds it right under the item" width="100%">
+<img src=".wordpress-org/screenshot-4.jpg" alt="Or add one right where you see it. Every item in the menu has a plus button." width="100%">
 
 Click **+** on any menu item. The form has two tabs:
 
@@ -141,13 +141,13 @@ Click **+** on any menu item. The form has two tabs:
 
 The form remembers the tab you used last.
 
-<img src=".wordpress-org/screenshot-7.jpg" alt="Search only products and pick a result with the keyboard" width="100%">
+<img src=".wordpress-org/screenshot-5.jpg" alt="Search one type at a time. Useful in a shop with a lot of products." width="100%">
 
 ---
 
 ## Find your way around big menus
 
-<img src=".wordpress-org/screenshot-3.jpg" alt="Collapse, expand and search big menus" width="100%">
+<img src=".wordpress-org/screenshot-9.jpg" alt="Find any item in a big menu. Type part of a name and jump from match to match." width="100%">
 
 - Type in **Search this menu**. Matches are highlighted; the arrows jump between them.
 - **Collapse all** / **Expand all**, or the arrow on any item to fold one branch.
@@ -157,7 +157,7 @@ The form remembers the tab you used last.
 
 ## Never lose a menu
 
-<img src=".wordpress-org/screenshot-4.jpg" alt="Backups with one-click restore" width="100%">
+<img src=".wordpress-org/screenshot-12.jpg" alt="Every save is backed up. Open Appearance, then MenuNest. The newest 10 backups of each menu are kept." width="100%">
 
 Every time you click **Save Menu**, MenuNest backs up the version you are about to replace (skipped when
 nothing changed). You can also back up any menu on demand from **Appearance > MenuNest > Backups**.
@@ -189,7 +189,7 @@ flowchart LR
 
 ## Move menus between sites
 
-<img src=".wordpress-org/screenshot-5.jpg" alt="Import preview with matching, warnings and manual mapping" width="100%">
+<img src=".wordpress-org/screenshot-16.jpg" alt="See what matches first. Nothing has been created yet." width="100%">
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#0b1d2b','primaryTextColor':'#f2fbff','primaryBorderColor':'#c6ff3d','lineColor':'#2de2e6','secondaryColor':'#0b1d2b','tertiaryColor':'#061019'}}}%%
@@ -239,7 +239,7 @@ theme and plugins.
 
 ## Know what happened
 
-<img src=".wordpress-org/screenshot-6.jpg" alt="History log of every import, export, backup and restore" width="100%">
+<img src=".wordpress-org/screenshot-19.jpg" alt="See who changed what. Every import, export, backup and restore is written down. Download it any time." width="100%">
 
 **Appearance > MenuNest > History** lists every import, export, backup, restore and duplicate, with the
 date, the user and what happened. Download it as JSON or plain text, or clear it.
