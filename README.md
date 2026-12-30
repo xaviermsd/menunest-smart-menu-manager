@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=lIA40Tlp61I"><img src="docs/tutorial-video.jpg" alt="Play the MenuNest tutorial on YouTube (3:50)" width="720"></a><br>
-  <a href="https://www.youtube.com/watch?v=lIA40Tlp61I"><b>Watch the full tutorial on YouTube (3:50)</b></a>
+  <a href="https://youtu.be/PJgqesYkrjc"><img src="docs/video-showcase.jpg" alt="Play the MenuNest video on YouTube (1:37)" width="720"></a><br>
+  <a href="https://youtu.be/PJgqesYkrjc"><b>Watch the video on YouTube (1:37)</b></a>
 </p>
 
 <p align="center">
