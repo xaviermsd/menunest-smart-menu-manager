@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  <img src=".wordpress-org/banner-1544x500.jpg" alt="MenuNest: Smart Menu Manager. Build menus faster. Never lose one again." width="100%">
+  <img src="docs/banner.jpg" alt="MenuNest: Build menus faster. Never lose one. Add items under any parent, paste a whole list at once and back up every menu." width="100%">
 </p>
 
 <p align="center">
