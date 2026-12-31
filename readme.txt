@@ -16,7 +16,7 @@ The classic menu editor (Appearance > Menus) always adds new items at the very b
 
 Watch the guide (2:27): install the plugin, add items under a parent, paste a whole list, then restore a backup and move a menu to a new site. Every screen uses demo data.
 
-https://www.youtube.com/watch?v=_Qx9_cdTcbE
+https://www.youtube.com/watch?v=D2JqV3S6fAA
 
 = Build menus faster =
 
